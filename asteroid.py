@@ -1,6 +1,8 @@
 import pygame
 from circleshape import *
-from constants import LINE_WIDTH
+from constants import LINE_WIDTH, ASTEROID_MIN_RADIUS
+from logger import log_event
+import random
 
 class Asteroid(CircleShape):
 
@@ -12,3 +14,17 @@ class Asteroid(CircleShape):
     
     def update(self, dt):
         self.position += self.velocity * dt
+
+    def split(self):
+        self.kill()
+        if self.radius <= ASTEROID_MIN_RADIUS:
+            return
+        log_event("asteroid_split")
+        random_angle = random.uniform(20, 50)
+        velo_1 = self.velocity.rotate(random_angle)
+        velo_2 = self.velocity.rotate(-random_angle)
+        new_radius = self.radius - ASTEROID_MIN_RADIUS
+        a_1 = Asteroid(self.position.x, self.position.y, new_radius)
+        a_1.velocity = 1.2 * velo_1
+        a_2 = Asteroid(self.position.x, self.position.y, new_radius)
+        a_2.velocity = 1.2 * velo_2
